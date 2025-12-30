@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Cockro Network",
+    "slug": "cockro-network",
+    "version": "1.0.0",
+    "owner": "sunan_t",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cockro.network"
+    },
+    "android": {
+      "package": "com.cockro.network"
+    },
+    "web": {
+      "favicon": "https://img2.pic.in.th/pic/cockro.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "babca8f9-dfb9-46e6-9315-10c9b848dedb"
+      }
+    }
+  }
+}

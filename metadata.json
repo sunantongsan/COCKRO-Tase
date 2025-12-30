@@ -1,0 +1,8 @@
+{
+  "name": "Cockro Network",
+  "description": "Secure community node for the Cockro Network ecosystem. Manage assets, refer pioneers, and sync with the global chain.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
