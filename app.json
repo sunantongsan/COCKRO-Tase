@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "Cockro Network",
@@ -6,6 +7,12 @@
     "owner": "sunan_t",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#020617"
+    },
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -14,7 +21,11 @@
       "bundleIdentifier": "com.cockro.network"
     },
     "android": {
-      "package": "com.cockro.network"
+      "package": "com.cockro.network",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#020617"
+      }
     },
     "web": {
       "favicon": "https://img2.pic.in.th/pic/cockro.png"

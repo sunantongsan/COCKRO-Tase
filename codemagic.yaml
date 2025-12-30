@@ -1,3 +1,4 @@
+
 workflows:
   android-release:
     name: Android Release Build
@@ -24,9 +25,28 @@ workflows:
       - name: Install dependencies
         script: |
           npm install
+      - name: Prepare assets
+        script: |
+          # Create placeholder assets to prevent prebuild from failing if they don't exist
+          mkdir -p assets
+          # Use the remote logo as a base for placeholders if needed, or just touch files
+          # Prebuild needs these files to exist to generate native resources
+          curl -s https://img2.pic.in.th/pic/cockro.png -o assets/icon.png
+          cp assets/icon.png assets/splash.png
+          cp assets/icon.png assets/adaptive-icon.png
       - name: Expo prebuild
         script: |
           npx expo prebuild --platform android --non-interactive
+      - name: Fix missing resources
+        script: |
+          # Force create the missing colors.xml if prebuild skipped it
+          RES_DIR="android/app/src/main/res/values"
+          mkdir -p $RES_DIR
+          if [ ! -f "$RES_DIR/colors.xml" ]; then
+            echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="splashscreen_background">#020617</color></resources>' > $RES_DIR/colors.xml
+          elif ! grep -q "splashscreen_background" "$RES_DIR/colors.xml"; then
+            sed -i '' 's/<\/resources>/  <color name="splashscreen_background">#020617<\/color>\n<\/resources>/' $RES_DIR/colors.xml
+          fi
       - name: Set up keystore
         script: |
           # If you uploaded the keystore to Codemagic Environment Variables as CM_KEYSTORE
@@ -59,7 +79,7 @@ workflows:
     publishing:
       email:
         recipients:
-          - sunan_t@example.com # Replace with your email
+          - sunan_t@example.com
         notify:
           success: true
           failure: true
