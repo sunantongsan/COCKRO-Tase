@@ -1,0 +1,65 @@
+workflows:
+  android-release:
+    name: Android Release Build
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    environment:
+      node: 20
+      java: 17
+      groups:
+        - keystore_credentials # Define your keystore file as CM_KEYSTORE (base64) in Codemagic UI
+      vars:
+        PACKAGE_NAME: "com.cockro.network"
+        KEYSTORE_NAME: "keystore.jks"
+        KEYSTORE_PASSWORD: "Dang.2519"
+        KEY_ALIAS: "cockro-key"
+        KEY_PASSWORD: "Dang.2519"
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm install
+      - name: Expo prebuild
+        script: |
+          npx expo prebuild --platform android --non-interactive
+      - name: Set up keystore
+        script: |
+          # If you uploaded the keystore to Codemagic Environment Variables as CM_KEYSTORE
+          if [ ! -z "$CM_KEYSTORE" ]; then
+            echo $CM_KEYSTORE | base64 --decode > $CM_BUILD_DIR/android/app/$KEYSTORE_NAME
+          else
+            echo "Warning: CM_KEYSTORE variable not found. Using local script to generate if missing."
+            npm run generate-keystore
+            cp $KEYSTORE_NAME $CM_BUILD_DIR/android/app/
+          fi
+      - name: Build Android (AAB)
+        script: |
+          cd android
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file=$CM_BUILD_DIR/android/app/$KEYSTORE_NAME \
+            -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD \
+            -Pandroid.injected.signing.key.alias=$KEY_ALIAS \
+            -Pandroid.injected.signing.key.password=$KEY_PASSWORD
+      - name: Build Android (APK)
+        script: |
+          cd android
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=$CM_BUILD_DIR/android/app/$KEYSTORE_NAME \
+            -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD \
+            -Pandroid.injected.signing.key.alias=$KEY_ALIAS \
+            -Pandroid.injected.signing.key.password=$KEY_PASSWORD
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/apk/release/*.apk
+    publishing:
+      email:
+        recipients:
+          - sunan_t@example.com # Replace with your email
+        notify:
+          success: true
+          failure: true
